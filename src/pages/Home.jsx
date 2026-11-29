@@ -26,7 +26,8 @@ const styles = `
 `
 
 export default function Home() {
-  const [cart, setCart] = useState({})
+    const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('cart')) || {} } catch { return {} } })
+  useEffect(() => { localStorage.setItem('cart', JSON.stringify(cart)) }, [cart])
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [user, setUser] = useState(null)
