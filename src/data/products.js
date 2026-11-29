@@ -23,7 +23,7 @@ const rows = [
   [162, 'Dry Fruits', 'Kaju', '250 g', 250, 400, '🥜', '/images/kaju.png'],
   [163, 'Dry Fruits', 'Dates', '500 g', 320, 400, '🟤', '/images/dates.png'],
   [164, 'Dry Fruits', 'Kimia Kajur', '250 g', 230, 265, '🟤', '/images/kimakajur.png'],
-  [165, 'Snacks', 'Rusk', '200 g', 39, 40, '🍞', '/images/risk.png'],
+  [165, 'Snacks', 'Rusk', '200 g', 39, 40, '🍞', '/images/rusk.png'],
   [166, 'Snacks', 'Haldirams Bhujia', '200 g', 70, 90, '🥨', '/images/rambhujia.png'],
   [167, 'Snacks', 'Haldirams Bhujia', '400 g', 150, 175, '🥨', '/images/rambhujia400g.png'],
   [168, 'Snacks', 'Aloo Bhujia', '200 g', 60, 64, '🥨', '/images/prabhavji.png'],
