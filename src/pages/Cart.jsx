@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { products } from '../data/products'
+
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
   *{margin:0;padding:0;box-sizing:border-box}
@@ -15,8 +16,6 @@ const styles = `
   .place-order-btn{width:100%;padding:16px;background:linear-gradient(135deg,#1a6b1a,#2d9e2d);color:white;border:none;border-radius:16px;font-weight:700;font-size:17px;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 4px 20px rgba(26,107,26,0.3)}
 `
 
-
-
 const paymentMethods = [
   { id: 'upi', icon: '📱', name: 'UPI Payment', sub: 'GPay, PhonePe, Paytm' },
   { id: 'card', icon: '💳', name: 'Credit / Debit Card', sub: 'Visa, Mastercard, RuPay' },
@@ -24,11 +23,20 @@ const paymentMethods = [
   { id: 'cod', icon: '💵', name: 'Cash on Delivery', sub: 'Delivery par payment karo' },
 ]
 
-export default function Cart() {
-  const [items, setItems] = useState(sampleCartItems)
-  
+const loadCart = () => {
+  try {
+    return JSON.parse(localStorage.getItem('cart')) || {}
+  } catch {
+    return {}
+  }
+}
 
-    const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('cart')) || {} } catch { return {} } })
+export default function Cart() {
+  const [cart, setCart] = useState(loadCart)
+  const [payment, setPayment] = useState('cod')
+  const [ordered, setOrdered] = useState(false)
+  const navigate = useNavigate()
+
   const items = products.filter(p => cart[p.id] > 0).map(p => ({ ...p, qty: cart[p.id] }))
 
   const updateQty = (id, delta) => {
@@ -39,9 +47,9 @@ export default function Cart() {
     })
   }
 
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0)
+  const subtotal = Math.round(items.reduce((sum, i) => sum + i.price * i.qty, 0) * 100) / 100
   const delivery = subtotal >= 299 ? 0 : 20
-  const total = subtotal + delivery
+  const total = Math.round((subtotal + delivery) * 100) / 100
 
   if (ordered) return (
     <div style={{ background: '#f8f8f8', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: 'Poppins,sans-serif' }}>
@@ -113,7 +121,7 @@ export default function Cart() {
                 <span>Total</span>
                 <span style={{ color: '#1a6b1a' }}>₹{total}</span>
               </div>
-              {delivery > 0 && <div style={{ fontSize: '11px', color: '#888', marginTop: '6px' }}>₹{299 - subtotal} aur add karo — FREE delivery milegi! 🚚</div>}
+              {delivery > 0 && <div style={{ fontSize: '11px', color: '#888', marginTop: '6px' }}>₹{Math.round((299 - subtotal) * 100) / 100} aur add karo — FREE delivery milegi! 🚚</div>}
             </div>
 
             {/* Payment Methods */}
@@ -155,4 +163,4 @@ export default function Cart() {
       </div>
     </div>
   )
-                 }
+        }
