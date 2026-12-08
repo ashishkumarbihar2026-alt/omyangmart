@@ -13,14 +13,17 @@ const styles = `
   .qty-btn-filled{width:28px;height:28px;border-radius:8px;border:none;background:#1a6b1a;color:white;font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .payment-option{background:white;border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;border:2px solid transparent;transition:border 0.2s}
   .payment-option.selected{border-color:#1a6b1a;background:#f0f8f0}
+  .payment-option.disabled{opacity:0.5;cursor:not-allowed}
   .place-order-btn{width:100%;padding:16px;background:linear-gradient(135deg,#1a6b1a,#2d9e2d);color:white;border:none;border-radius:16px;font-weight:700;font-size:17px;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 4px 20px rgba(26,107,26,0.3)}
+  .field{width:100%;padding:12px 14px;border:1.5px solid #e5e5e5;border-radius:12px;font-size:14px;font-family:'Poppins',sans-serif;outline:none;background:white;margin-bottom:10px;color:#1a1a1a}
+  .field:focus{border-color:#1a6b1a}
 `
 
 const paymentMethods = [
-  { id: 'upi', icon: '📱', name: 'UPI Payment', sub: 'GPay, PhonePe, Paytm' },
-  { id: 'card', icon: '💳', name: 'Credit / Debit Card', sub: 'Visa, Mastercard, RuPay' },
-  { id: 'wallet', icon: '👛', name: 'Wallet', sub: 'Paytm, Amazon Pay' },
-  { id: 'cod', icon: '💵', name: 'Cash on Delivery', sub: 'Delivery par payment karo' },
+  { id: 'cod', icon: '💵', name: 'Cash on Delivery', sub: 'Delivery par payment karo', soon: false },
+  { id: 'upi', icon: '📱', name: 'UPI Payment', sub: 'Jaldi aa raha hai', soon: true },
+  { id: 'card', icon: '💳', name: 'Credit / Debit Card', sub: 'Jaldi aa raha hai', soon: true },
+  { id: 'wallet', icon: '👛', name: 'Wallet', sub: 'Jaldi aa raha hai', soon: true },
 ]
 
 const loadCart = () => {
@@ -31,10 +34,22 @@ const loadCart = () => {
   }
 }
 
+const loadProfile = () => {
+  try {
+    return JSON.parse(localStorage.getItem('deliveryInfo')) || { name: '', phone: '', address: '' }
+  } catch {
+    return { name: '', phone: '', address: '' }
+  }
+}
+
+const round2 = (n) => Math.round(n * 100) / 100
+
 export default function Cart() {
   const [cart, setCart] = useState(loadCart)
+  const [info, setInfo] = useState(loadProfile)
   const [payment, setPayment] = useState('cod')
-  const [ordered, setOrdered] = useState(false)
+  const [error, setError] = useState('')
+  const [orderId, setOrderId] = useState('')
   const navigate = useNavigate()
 
   const items = products.filter(p => cart[p.id] > 0).map(p => ({ ...p, qty: cart[p.id] }))
@@ -47,17 +62,54 @@ export default function Cart() {
     })
   }
 
-  const subtotal = Math.round(items.reduce((sum, i) => sum + i.price * i.qty, 0) * 100) / 100
-  const delivery = subtotal >= 299 ? 0 : 20
-  const total = Math.round((subtotal + delivery) * 100) / 100
+  const setField = (key, value) => setInfo(prev => ({ ...prev, [key]: value }))
 
-  if (ordered) return (
+  const subtotal = round2(items.reduce((sum, i) => sum + i.price * i.qty, 0))
+  const delivery = subtotal >= 299 ? 0 : 20
+  const total = round2(subtotal + delivery)
+
+  const placeOrder = () => {
+    const name = info.name.trim()
+    const phone = info.phone.replace(/\D/g, '')
+    const address = info.address.trim()
+
+    if (name.length < 2) return setError('Apna naam likho')
+    if (phone.length !== 10) return setError('10 number ka phone number likho')
+    if (address.length < 10) return setError('Poora address likho (ghar, gali, area)')
+    setError('')
+
+    const id = 'OM' + Date.now().toString().slice(-6)
+    const order = {
+      orderId: id,
+      name,
+      phone,
+      address,
+      payment,
+      items: items.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty })),
+      subtotal,
+      delivery,
+      total,
+      status: 'Pending',
+      createdAt: Date.now(),
+    }
+
+    // Agla step: yahan order Firestore ma save hoga (order variable ready hai)
+    console.log('Order:', order)
+
+    localStorage.setItem('deliveryInfo', JSON.stringify({ name, phone, address }))
+    localStorage.removeItem('cart')
+    setCart({})
+    setOrderId(id)
+  }
+
+  if (orderId) return (
     <div style={{ background: '#f8f8f8', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px', fontFamily: 'Poppins,sans-serif' }}>
       <div style={{ fontSize: '80px', marginBottom: '16px' }}>🎉</div>
       <div style={{ fontSize: '24px', fontWeight: '800', color: '#1a6b1a', marginBottom: '8px' }}>Order Placed!</div>
       <div style={{ fontSize: '14px', color: '#888', marginBottom: '8px', textAlign: 'center' }}>Aapka order confirm ho gaya!</div>
+      <div style={{ fontSize: '14px', fontWeight: '700', color: '#1a1a1a', marginBottom: '8px' }}>Order No: {orderId}</div>
       <div style={{ fontSize: '13px', color: '#256fef', marginBottom: '32px' }}>⏱ 10-15 minutes mein deliver hoga</div>
-      <button onClick={() => { setOrdered(false); navigate('/') }} style={{ background: 'linear-gradient(135deg,#1a6b1a,#2d9e2d)', color: 'white', border: 'none', padding: '14px 40px', borderRadius: '30px', fontWeight: '700', fontSize: '16px', cursor: 'pointer', fontFamily: 'Poppins,sans-serif' }}>
+      <button onClick={() => navigate('/')} style={{ background: 'linear-gradient(135deg,#1a6b1a,#2d9e2d)', color: 'white', border: 'none', padding: '14px 40px', borderRadius: '30px', fontWeight: '700', fontSize: '16px', cursor: 'pointer', fontFamily: 'Poppins,sans-serif' }}>
         Home Par Jao 🏠
       </button>
     </div>
@@ -78,7 +130,6 @@ export default function Cart() {
 
       <div style={{ padding: '16px' }}>
 
-        {/* Cart Items */}
         {items.length === 0 ? (
           <div style={{ textAlign: 'center', padding: '40px 20px' }}>
             <div style={{ fontSize: '60px', marginBottom: '12px' }}>🛍️</div>
@@ -91,7 +142,15 @@ export default function Cart() {
             <div style={{ fontSize: '14px', fontWeight: '700', color: '#1a1a1a', marginBottom: '12px' }}>🛒 Products</div>
             {items.map(item => (
               <div key={item.id} className="cart-item">
-                <div style={{ fontSize: '40px' }}>{item.emoji}</div>
+                <div style={{ width: '56px', height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling.style.display = 'block' }}
+                    style={{ width: '56px', height: '56px', objectFit: 'contain' }}
+                  />
+                  <div style={{ fontSize: '40px', display: 'none' }}>{item.emoji}</div>
+                </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '14px', fontWeight: '600', color: '#1a1a1a' }}>{item.name}</div>
                   <div style={{ fontSize: '15px', fontWeight: '700', color: '#1a6b1a', marginTop: '2px' }}>₹{item.price}</div>
@@ -104,13 +163,18 @@ export default function Cart() {
               </div>
             ))}
 
+            {/* Delivery Details */}
+            <div style={{ fontSize: '14px', fontWeight: '700', color: '#1a1a1a', margin: '16px 0 12px' }}>📍 Delivery Details</div>
+            <input className="field" placeholder="Aapka naam" value={info.name} onChange={e => setField('name', e.target.value)} />
+            <input className="field" placeholder="Phone number (10 digit)" inputMode="numeric" maxLength={10} value={info.phone} onChange={e => setField('phone', e.target.value.replace(/\D/g, ''))} />
+            <textarea className="field" placeholder="Poora address (ghar no., gali, area, landmark)" rows={3} value={info.address} onChange={e => setField('address', e.target.value)} />
+
             {/* Bill Summary */}
-            <div style={{ background: 'white', borderRadius: '16px', padding: '16px', marginBottom: '16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
+            <div style={{ background: 'white', borderRadius: '16px', padding: '16px', margin: '6px 0 16px', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' }}>
               <div style={{ fontSize: '14px', fontWeight: '700', marginBottom: '12px' }}>🧾 Bill Summary</div>
               {[
                 { label: 'Subtotal', value: `₹${subtotal}` },
                 { label: 'Delivery', value: delivery === 0 ? 'FREE 🎉' : `₹${delivery}` },
-                { label: 'Discount', value: '-₹0' },
               ].map(row => (
                 <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '13px', color: '#666' }}>
                   <span>{row.label}</span>
@@ -121,13 +185,17 @@ export default function Cart() {
                 <span>Total</span>
                 <span style={{ color: '#1a6b1a' }}>₹{total}</span>
               </div>
-              {delivery > 0 && <div style={{ fontSize: '11px', color: '#888', marginTop: '6px' }}>₹{Math.round((299 - subtotal) * 100) / 100} aur add karo — FREE delivery milegi! 🚚</div>}
+              {delivery > 0 && <div style={{ fontSize: '11px', color: '#888', marginTop: '6px' }}>₹{round2(299 - subtotal)} aur add karo — FREE delivery milegi! 🚚</div>}
             </div>
 
             {/* Payment Methods */}
             <div style={{ fontSize: '14px', fontWeight: '700', color: '#1a1a1a', marginBottom: '12px' }}>💳 Payment Method</div>
             {paymentMethods.map(method => (
-              <div key={method.id} className={`payment-option ${payment === method.id ? 'selected' : ''}`} onClick={() => setPayment(method.id)}>
+              <div
+                key={method.id}
+                className={`payment-option ${payment === method.id ? 'selected' : ''} ${method.soon ? 'disabled' : ''}`}
+                onClick={() => { if (!method.soon) setPayment(method.id) }}
+              >
                 <div style={{ fontSize: '28px' }}>{method.icon}</div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: '14px', fontWeight: '600', color: '#1a1a1a' }}>{method.name}</div>
@@ -139,8 +207,10 @@ export default function Cart() {
               </div>
             ))}
 
+            {error && <div style={{ background: '#fff0f0', color: '#d93025', padding: '10px 14px', borderRadius: '10px', fontSize: '13px', fontWeight: '500', margin: '6px 0 12px' }}>⚠️ {error}</div>}
+
             {/* Place Order */}
-            <button className="place-order-btn" onClick={() => setOrdered(true)}>
+            <button className="place-order-btn" onClick={placeOrder}>
               🛵 Place Order • ₹{total}
             </button>
           </>
@@ -163,4 +233,4 @@ export default function Cart() {
       </div>
     </div>
   )
-        }
+      }
