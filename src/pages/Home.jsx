@@ -127,6 +127,7 @@ export default function Home() {
         {filtered.map(p => (
           <div key={p.id} className="product-card">
             {p.off > 0 && <span className="discount-badge">{p.off}% off</span>}
+                        <span onClick={(e) => { e.stopPropagation(); toggleWish(p.id) }} style={{ position: 'absolute', top: '6px', right: '8px', fontSize: '16px', cursor: 'pointer' }}>{wish.includes(p.id) ? '❤️' : '🤍'}</span>
             <img
               src={p.image}
               alt={p.name}
