@@ -13,6 +13,21 @@ const CAT_EMOJI = {
 }
 
 const maxOff = Math.max(...products.map(p => p.off))
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+
+function ChipIcon({ file, emoji }) {
+  return (
+    <span className="chip-ic">
+      <img
+        src={`/images/${file}`}
+        alt=""
+        onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling.style.display = 'inline' }}
+        style={{ width: '34px', height: '34px', objectFit: 'contain' }}
+      />
+      <span style={{ display: 'none' }}>{emoji}</span>
+    </span>
+  )
+}
 
 const styles = `
   @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
@@ -35,7 +50,7 @@ const styles = `
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
   .cat-row{display:flex;gap:12px;overflow-x:auto;padding:14px 14px 6px}
   .cat{flex:0 0 auto;width:66px;text-align:center;cursor:pointer}
-  .cat-circle{width:62px;height:62px;border-radius:50%;background:white;border:3px solid #ffe2a8;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 5px;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
+  .cat-circle{width:62px;height:62px;border-radius:50%;background:white;border:3px solid #ffe2a8;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 5px;box-shadow:0 2px 6px rgba(0,0,0,0.08);overflow:hidden}
   .cat.active .cat-circle{border-color:#ff7a00;box-shadow:0 0 0 3px #ffd9a8}
   .cat-label{font-size:10px;font-weight:600;color:#333;line-height:1.15}
   .banner{margin:8px 12px;border-radius:18px;background:url('/images/banner.jpg') left center/cover no-repeat,linear-gradient(120deg,#2e7d32,#7cb342 55%,#ffd54f);padding:16px 14px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;min-height:150px}
@@ -191,7 +206,15 @@ export default function Home() {
       <div className="cat-row">
         {categories.map(c => (
           <div key={c} className={'cat' + (category === c ? ' active' : '')} onClick={() => { setCategory(c); setMode('all') }}>
-            <div className="cat-circle">{CAT_EMOJI[c] || '🛍️'}</div>
+                        <div className="cat-circle">
+              <img
+                src={`/images/cat-${slug(c)}.png`}
+                alt={c}
+                onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling.style.display = 'block' }}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+              <span style={{ display: 'none' }}>{CAT_EMOJI[c] || '🛍️'}</span>
+            </div>
             <div className="cat-label">{c}</div>
           </div>
         ))}
@@ -211,9 +234,9 @@ export default function Home() {
 
       {/* Quick chips */}
       <div className="chips">
-        <div className={'chip' + (mode === 'offers' ? ' active' : '')} onClick={() => pickMode('offers')}><span className="chip-ic">🏷️</span>Daily<br />Offers</div>
-        <div className={'chip' + (mode === 'best' ? ' active' : '')} onClick={() => pickMode('best')}><span className="chip-ic">👑</span>Best<br />Sellers</div>
-        <div className="chip" onClick={() => navigate('/profile')}><span className="chip-ic">🔁</span>Repeat<br />Order</div>
+                <div className={'chip' + (mode === 'offers' ? ' active' : '')} onClick={() => pickMode('offers')}><ChipIcon file="chip-offers.png" emoji="🏷️" />Daily<br />Offers</div>
+        <div className={'chip' + (mode === 'best' ? ' active' : '')} onClick={() => pickMode('best')}><ChipIcon file="chip-best.png" emoji="👑" />Best<br />Sellers</div>
+        <div className="chip" onClick={() => navigate('/profile')}><ChipIcon file="chip-repeat.png" emoji="🔁" />Repeat<br />Order</div>
       </div>
 
       {/* Section title */}
