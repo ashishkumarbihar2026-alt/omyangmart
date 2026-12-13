@@ -38,7 +38,7 @@ const styles = `
   .cat-circle{width:62px;height:62px;border-radius:50%;background:white;border:3px solid #ffe2a8;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 5px;box-shadow:0 2px 6px rgba(0,0,0,0.08)}
   .cat.active .cat-circle{border-color:#ff7a00;box-shadow:0 0 0 3px #ffd9a8}
   .cat-label{font-size:10px;font-weight:600;color:#333;line-height:1.15}
-  .banner{margin:8px 12px;border-radius:18px;background:linear-gradient(120deg,#2e7d32,#7cb342 55%,#ffd54f);padding:16px 14px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;min-height:130px}
+  .banner{margin:8px 12px;border-radius:18px;background:url('/images/banner.jpg') left center/cover no-repeat,linear-gradient(120deg,#2e7d32,#7cb342 55%,#ffd54f);padding:16px 14px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;min-height:150px}
   .banner-emoji{position:absolute;left:6px;bottom:2px;font-size:44px;opacity:0.95;letter-spacing:-6px}
   .banner-text{margin-left:70px;flex:1;z-index:1}
   .banner-title{font-size:19px;font-weight:800;color:#1b5e20;line-height:1.15;text-shadow:0 1px 0 rgba(255,255,255,0.4)}
@@ -199,7 +199,6 @@ export default function Home() {
 
       {/* Banner */}
       <div className="banner">
-        <div className="banner-emoji">🍅🥕🧅</div>
         <div className="banner-text">
           <div className="banner-title">Fresh Vegetables <span>&amp; Grocery</span></div>
           <div className="banner-sub">Best Quality • Best Price</div>
