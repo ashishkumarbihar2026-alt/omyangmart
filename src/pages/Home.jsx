@@ -40,7 +40,7 @@ const styles = `
   .cat-label{font-size:10px;font-weight:600;color:#333;line-height:1.15}
   .banner{margin:8px 12px;border-radius:18px;background:url('/images/banner.jpg') left center/cover no-repeat,linear-gradient(120deg,#2e7d32,#7cb342 55%,#ffd54f);padding:16px 14px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;min-height:150px}
   .banner-emoji{position:absolute;left:6px;bottom:2px;font-size:44px;opacity:0.95;letter-spacing:-6px}
-  .banner-text{margin-left:70px;flex:1;z-index:1}
+  .banner-text{margin-left:0;flex:1;z-index:1;align-self:flex-end}
   .banner-title{font-size:19px;font-weight:800;color:#1b5e20;line-height:1.15;text-shadow:0 1px 0 rgba(255,255,255,0.4)}
   .banner-title span{color:#d32f2f}
   .banner-sub{font-size:10px;font-weight:600;color:#33691e;margin-top:4px}
@@ -48,7 +48,7 @@ const styles = `
   .burst small{font-size:9px;font-weight:600}
   .burst b{font-size:24px;font-weight:800;color:#ffe14d}
   .burst i{font-size:12px;font-style:normal;font-weight:800}
-  .shop-now{background:#e53935;color:white;border:none;padding:7px 14px;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;margin-top:8px;font-family:'Poppins',sans-serif}
+  .shop-now{background:#e53935;color:white;border:2px solid white;padding:8px 16px;border-radius:18px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 12px 10px}
   .chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:white;border-radius:14px;padding:8px 12px;font-size:11px;font-weight:600;color:#333;line-height:1.15;box-shadow:0 2px 6px rgba(0,0,0,0.08);cursor:pointer;border:2px solid transparent}
   .chip.active{border-color:#ff7a00;background:#fff1de}
@@ -200,8 +200,6 @@ export default function Home() {
       {/* Banner */}
       <div className="banner">
         <div className="banner-text">
-          <div className="banner-title">Fresh Vegetables <span>&amp; Grocery</span></div>
-          <div className="banner-sub">Best Quality • Best Price</div>
           <button className="shop-now" onClick={toProducts}>Shop Now →</button>
         </div>
         <div className="burst">
