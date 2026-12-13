@@ -35,6 +35,9 @@ const loadCart = () => {
 
 export default function Home() {
   const [cart, setCart] = useState(loadCart)
+    const [wish, setWish] = useState(() => { try { return JSON.parse(localStorage.getItem('wishlist')) || [] } catch { return [] } })
+  useEffect(() => { localStorage.setItem('wishlist', JSON.stringify(wish)) }, [wish])
+  const toggleWish = (id) => setWish(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id])
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [user, setUser] = useState(null)
