@@ -93,8 +93,10 @@ export default function Cart() {
       createdAt: Date.now(),
     }
 
-    // Agla step: yahan order Firestore ma save hoga (order variable ready hai)
-    console.log('Order:', order)
+        try {
+      const old = JSON.parse(localStorage.getItem('orders')) || []
+      localStorage.setItem('orders', JSON.stringify([order, ...old]))
+    } catch {}
 
     localStorage.setItem('deliveryInfo', JSON.stringify({ name, phone, address }))
     localStorage.removeItem('cart')
