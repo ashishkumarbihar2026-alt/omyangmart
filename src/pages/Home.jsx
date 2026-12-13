@@ -25,13 +25,24 @@ const styles = `
   .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px 0}
 `
 
+const loadCart = () => {
+  try {
+    return JSON.parse(localStorage.getItem('cart')) || {}
+  } catch {
+    return {}
+  }
+}
+
 export default function Home() {
-    const [cart, setCart] = useState(() => { try { return JSON.parse(localStorage.getItem('cart')) || {} } catch { return {} } })
-  useEffect(() => { localStorage.setItem('cart', JSON.stringify(cart)) }, [cart])
+  const [cart, setCart] = useState(loadCart)
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('All')
   const [user, setUser] = useState(null)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    localStorage.setItem('cart', JSON.stringify(cart))
+  }, [cart])
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => setUser(u))
@@ -43,10 +54,21 @@ export default function Home() {
     (category === 'All' || p.cat === category)
   )
   const totalItems = Object.values(cart).reduce((a, b) => a + b, 0)
-  const totalPrice = products.reduce((sum, p) => sum + (cart[p.id] || 0) * p.price, 0)
+  const totalPrice = Math.round(products.reduce((sum, p) => sum + (cart[p.id] || 0) * p.price, 0) * 100) / 100
 
   const addItem = (id) => setCart(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }))
   const removeItem = (id) => setCart(prev => ({ ...prev, [id]: Math.max((prev[id] || 0) - 1, 0) }))
+
+  const onNavClick = (item) => {
+    if (item.label === 'Search') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      document.getElementById('search-input')?.focus()
+    } else if (item.label === 'Home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      navigate(item.path)
+    }
+  }
 
   return (
     <div style={{ background: '#f8f8f8', minHeight: '100vh', fontFamily: 'Poppins,sans-serif', paddingBottom: '120px' }}>
@@ -61,7 +83,7 @@ export default function Home() {
           {user ? (
             <div onClick={() => navigate('/profile')} style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f0f8f0', border: '1px solid #1a6b1a', padding: '6px 12px', borderRadius: '20px', cursor: 'pointer' }}>
               <span style={{ fontSize: '14px' }}>👤</span>
-              <span style={{ fontSize: '12px', fontWeight: '600', color: '#1a6b1a', maxWidth: '80px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email.split('@')[0]}</span>
+              <span style={{ fontSize: '12px', fontWeight: '600', color: '#1a6b1a', maxWidth: '80px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email ? user.email.split('@')[0] : 'Profile'}</span>
             </div>
           ) : (
             <button onClick={() => navigate('/login')} style={{ background: '#f0f8f0', border: '1px solid #1a6b1a', color: '#1a6b1a', padding: '6px 14px', borderRadius: '20px', fontWeight: '600', fontSize: '12px', cursor: 'pointer', fontFamily: 'Poppins,sans-serif' }}>
@@ -71,7 +93,7 @@ export default function Home() {
         </div>
         <div className="search-box">
           <span style={{ fontSize: '16px', color: '#888' }}>🔍</span>
-          <input className="search-input" placeholder="Grocery, vegetables dhundo..." value={search} onChange={e => setSearch(e.target.value)} />
+          <input id="search-input" className="search-input" placeholder="Grocery, vegetables dhundo..." value={search} onChange={e => setSearch(e.target.value)} />
           {search && <span style={{ fontSize: '16px', cursor: 'pointer', color: '#888' }} onClick={() => setSearch('')}>✕</span>}
         </div>
       </div>
@@ -92,24 +114,28 @@ export default function Home() {
         🥦 {category === 'All' ? 'Fresh Vegetables & Grocery' : category} ({filtered.length})
       </div>
 
+      {filtered.length === 0 && (
+        <div style={{ textAlign: 'center', padding: '40px 20px', background: 'white', color: '#888', fontSize: '14px' }}>
+          Koi product nahi mila 😕
+        </div>
+      )}
+
       <div className="product-grid">
         {filtered.map(p => (
           <div key={p.id} className="product-card">
-            <span className="discount-badge">{p.off}% off</span>
-            {p.image ? (
-              <img
-                src={p.image}
-                alt={p.name}
-                loading="lazy"
-                style={{ width: '100%', height: '90px', objectFit: 'contain', margin: '20px 0 6px', display: 'block' }}
-              />
-            ) : (
-              <div style={{ fontSize: '48px', textAlign: 'center', margin: '24px 0 6px' }}>{p.emoji}</div>
-            )}
+            {p.off > 0 && <span className="discount-badge">{p.off}% off</span>}
+            <img
+              src={p.image}
+              alt={p.name}
+              loading="lazy"
+              onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling.style.display = 'block' }}
+              style={{ width: '100%', height: '90px', objectFit: 'contain', margin: '20px 0 6px', display: 'block' }}
+            />
+            <div style={{ fontSize: '48px', textAlign: 'center', margin: '24px 0 6px', display: 'none' }}>{p.emoji}</div>
             <div style={{ fontSize: '10px', color: '#888', marginBottom: '2px' }}>{p.unit}</div>
             <div style={{ fontSize: '12px', fontWeight: '600', color: '#1a1a1a', marginBottom: '4px', lineHeight: '1.3' }}>{p.name}</div>
             <div style={{ fontSize: '13px', fontWeight: '700', color: '#1a1a1a' }}>₹{p.price}</div>
-            <div style={{ fontSize: '10px', color: '#999', textDecoration: 'line-through', marginBottom: '28px' }}>₹{p.mrp}</div>
+            <div style={{ fontSize: '10px', color: '#999', textDecoration: p.mrp > p.price ? 'line-through' : 'none', marginBottom: '28px', minHeight: '13px' }}>{p.mrp > p.price ? `₹${p.mrp}` : ''}</div>
             {cart[p.id] > 0 ? (
               <div className="added-btn">
                 <span onClick={() => removeItem(p.id)}>−</span>
@@ -140,7 +166,7 @@ export default function Home() {
           { icon: '🛒', label: 'Cart', path: '/cart' },
           { icon: '👤', label: 'Profile', path: '/profile' },
         ].map(item => (
-          <div key={item.label} className="nav-item" onClick={() => navigate(item.path)}>
+          <div key={item.label} className="nav-item" onClick={() => onNavClick(item)}>
             <span style={{ fontSize: '20px' }}>{item.icon}</span>
             <span style={{ fontSize: '10px', color: item.active ? '#1a6b1a' : '#888', fontWeight: item.active ? '600' : '400' }}>{item.label}</span>
           </div>
@@ -148,4 +174,4 @@ export default function Home() {
       </div>
     </div>
   )
-                     }
+}
