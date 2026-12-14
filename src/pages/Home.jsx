@@ -13,6 +13,19 @@ const CAT_EMOJI = {
 }
 
 const maxOff = Math.max(...products.map(p => p.off))
+function Pic({ file, emoji, size = 28 }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: size, minWidth: size }}>
+      <img
+        src={`/images/${file}`}
+        alt=""
+        onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling.style.display = 'inline' }}
+        style={{ width: size, height: size, objectFit: 'contain' }}
+      />
+      <span style={{ display: 'none', fontSize: size - 6 }}>{emoji}</span>
+    </span>
+  )
+}
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 
 function ChipIcon({ file, emoji }) {
@@ -165,12 +178,12 @@ export default function Home() {
 
   const titles = { all: category === 'All' ? 'Sabhi Products' : category, offers: 'Daily Offers', best: 'Best Sellers', wish: 'Meri Wishlist' }
 
-  const navItems = [
-    { icon: '🏠', label: 'Home', active: mode !== 'wish', onClick: () => { setMode('all'); setCategory('All'); setSearch(''); toTop() } },
-    { icon: '🔍', label: 'Search', onClick: () => { toTop(); document.getElementById('search-input')?.focus() } },
-    { icon: '🛒', label: 'Cart', badge: lines, onClick: () => navigate('/cart') },
-    { icon: '❤️', label: 'Wishlist', badge: wish.length, active: mode === 'wish', onClick: () => { setMode('wish'); setTimeout(toProducts, 50) } },
-    { icon: '👤', label: 'Profile', onClick: () => navigate('/profile') },
+    const navItems = [
+    { icon: '🏠', file: 'nav-home.png', label: 'Home', active: mode !== 'wish', onClick: () => { setMode('all'); setCategory('All'); setSearch(''); toTop() } },
+    { icon: '🔍', file: 'nav-search.png', label: 'Search', onClick: () => { toTop(); document.getElementById('search-input')?.focus() } },
+    { icon: '🛒', file: 'nav-cart.png', label: 'Cart', badge: lines, onClick: () => navigate('/cart') },
+    { icon: '❤️', file: 'nav-wishlist.png', label: 'Wishlist', badge: wish.length, active: mode === 'wish', onClick: () => { setMode('wish'); setTimeout(toProducts, 50) } },
+    { icon: '👤', file: 'nav-profile.png', label: 'Profile', onClick: () => navigate('/profile') },
   ]
 
   return (
@@ -288,10 +301,19 @@ export default function Home() {
       </div>
 
       {/* Trust strip */}
-      <div className="trust">
-        <div style={{ background: 'linear-gradient(135deg,#f9a825,#ffcc02)', color: '#4e342e' }}>🛵<br />Fast Delivery<br /><span style={{ fontWeight: 500, fontSize: '10px' }}>At Your Doorstep</span></div>
-        <div style={{ background: 'linear-gradient(135deg,#d32f2f,#f4511e)' }}>🏷️<br />Special<br />Discount</div>
-        <div style={{ background: 'linear-gradient(135deg,#2e7d32,#43a047)' }}>✅<br />100%<br />Trusted</div>
+          <div className="trust">
+        <div style={{ background: 'linear-gradient(135deg,#f9a825,#ffcc02)', color: '#4e342e' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '50%', background: 'white', margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Pic file="trust-delivery.png" emoji="🛵" size={34} /></div>
+          Fast Delivery<br /><span style={{ fontWeight: 500, fontSize: '10px' }}>At Your Doorstep</span>
+        </div>
+        <div style={{ background: 'linear-gradient(135deg,#d32f2f,#f4511e)' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '50%', background: 'white', margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Pic file="trust-discount.png" emoji="🏷️" size={34} /></div>
+          Special<br />Discount
+        </div>
+        <div style={{ background: 'linear-gradient(135deg,#2e7d32,#43a047)' }}>
+          <div style={{ width: '46px', height: '46px', borderRadius: '50%', background: 'white', margin: '0 auto 4px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Pic file="trust-trusted.png" emoji="✅" size={34} /></div>
+          100%<br />Trusted
+        </div>
       </div>
 
       {/* Cart bar */}
@@ -309,7 +331,7 @@ export default function Home() {
       <div className="bottom-nav">
         {navItems.map(item => (
           <div key={item.label} className="nav-item" onClick={item.onClick}>
-            <span style={{ fontSize: '22px' }}>{item.icon}</span>
+          <Pic file={item.file} emoji={item.icon} size={26} />
             {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
             <span style={{ fontSize: '10px', color: item.active ? '#e65100' : '#666', fontWeight: item.active ? '700' : '500' }}>{item.label}</span>
             {item.active && <div style={{ width: '22px', height: '3px', background: '#ff7a00', borderRadius: '2px' }} />}
