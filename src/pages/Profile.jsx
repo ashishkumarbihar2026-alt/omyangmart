@@ -364,7 +364,43 @@ export default function Profile() {
 
       {group('ACCOUNT', [
         { icon: I.list, color: '#ff6a00', label: 'My List', sub: wish.length + ' saved items', onClick: () => openView('wishlist') },
-        { icon: I.pin, color: '#2eaa4a', label: 'Delivery Addre
-              </div>
+                { icon: I.pin, color: '#2eaa4a', label: 'Delivery Address', sub: info.address ? 'Address saved' : '0 saved addresses', onClick: () => openView('addresses') },
+      ])}
+
+      {group('PAYMENT MODES', [
+        { icon: I.cash, color: '#1976ff', label: 'Cash on Delivery', sub: 'Pay when delivered', onClick: () => openView('pay') },
+        { icon: I.card, color: '#6a3de8', label: 'UPI / Card / Wallet', sub: 'Jaldi aa raha hai', onClick: () => openView('pay') },
+      ])}
+
+      {group('HELP & SUPPORT', [
+        { icon: I.book, color: '#2eaa4a', label: 'Guide', sub: 'How to use OMYangmart', onClick: () => openView('help') },
+        { icon: I.headset, color: '#1976ff', label: 'Customer Support', sub: 'WhatsApp / Call', onClick: () => openView('help') },
+      ])}
+    </>
   )
-        }
+
+  const navItems = [
+    { label: 'Home', onClick: () => navigate('/') },
+    { label: 'Search', onClick: () => navigate('/') },
+    { label: 'Cart', onClick: () => navigate('/cart') },
+    { label: 'Wishlist', onClick: () => openView('wishlist') },
+    { label: 'Profile', active: !view || view === 'orders' || view === 'offers' || view === 'help' || view === 'pay' || view === 'addresses', onClick: () => setView(null) },
+  ]
+
+  return (
+    <div style={{ background: '#fff8ea', minHeight: '100vh', fontFamily: 'Poppins,sans-serif', paddingBottom: '100px' }}>
+      <style>{styles}</style>
+
+      {view ? content : main}
+
+      <div className="bottom-nav">
+        {navItems.map(item => (
+          <div key={item.label} className="nav-item" onClick={item.onClick}>
+            <NavIcon label={item.label} active={item.label === 'Wishlist' ? view === 'wishlist' : item.active} />
+            <span style={{ fontSize: '10px', color: (item.label === 'Wishlist' ? view === 'wishlist' : item.active) ? '#e65100' : '#666', fontWeight: (item.label === 'Wishlist' ? view === 'wishlist' : item.active) ? '700' : '500' }}>{item.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
