@@ -365,3 +365,6 @@ export default function Profile() {
       {group('ACCOUNT', [
         { icon: I.list, color: '#ff6a00', label: 'My List', sub: wish.length + ' saved items', onClick: () => openView('wishlist') },
         { icon: I.pin, color: '#2eaa4a', label: 'Delivery Addre
+              </div>
+  )
+        }
