@@ -13,6 +13,21 @@ const CAT_EMOJI = {
 }
 
 const maxOff = Math.max(...products.map(p => p.off))
+const ICONS = {
+  Home: <><path d="M3 11l9-8 9 8" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></>,
+  Search: <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></>,
+  Cart: <><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6" /></>,
+  Wishlist: <path d="M12 21s-7.5-4.6-9.5-9.2C1.3 8.6 3 5 6.5 5c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 5 22.7 8.6 21.5 11.8 19.5 16.4 12 21 12 21z" />,
+  Profile: <><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></>,
+}
+
+function NavIcon({ label, active }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill={active ? '#ffe2c2' : 'none'} stroke={active ? '#e65100' : '#666'} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      {ICONS[label]}
+    </svg>
+  )
+}
 function Pic({ file, emoji, size = 28 }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: size, minWidth: size }}>
@@ -331,7 +346,7 @@ export default function Home() {
       <div className="bottom-nav">
         {navItems.map(item => (
           <div key={item.label} className="nav-item" onClick={item.onClick}>
-          <Pic file={item.file} emoji={item.icon} size={26} />
+                      <NavIcon label={item.label} active={item.active} />
             {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
             <span style={{ fontSize: '10px', color: item.active ? '#e65100' : '#666', fontWeight: item.active ? '700' : '500' }}>{item.label}</span>
             {item.active && <div style={{ width: '22px', height: '3px', background: '#ff7a00', borderRadius: '2px' }} />}
