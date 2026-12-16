@@ -191,7 +191,7 @@ export default function Home() {
     setTimeout(toProducts, 50)
   }
 
-  const titles = { all: category === 'All' ? 'Sabhi Products' : category, offers: 'Daily Offers', best: 'Best Sellers', wish: 'Meri Wishlist' }
+    const titles = { all: category === 'All' ? 'All Products' : category, offers: 'Daily Offers', best: 'Best Sellers', wish: 'My Wishlist' }
 
     const navItems = [
     { icon: '🏠', file: 'nav-home.png', label: 'Home', active: mode !== 'wish', onClick: () => { setMode('all'); setCategory('All'); setSearch(''); toTop() } },
@@ -271,13 +271,13 @@ export default function Home() {
       <div className="sec" id="products">
         <div className="sec-title">🔥 {titles[mode]} ({filtered.length})</div>
         {(mode !== 'all' || category !== 'All' || search) && (
-          <button className="see-all" onClick={() => { setMode('all'); setCategory('All'); setSearch('') }}>Sab dekho →</button>
+          <button className="see-all" onClick={() => { setMode('all'); setCategory('All'); setSearch('') }}>View all →</button>
         )}
       </div>
 
       {filtered.length === 0 && (
         <div className="empty">
-          {mode === 'wish' ? 'Abhi koi product wishlist ma nahi hai. Card par 🤍 dabao 😊' : 'Koi product nahi mila 😕'}
+                    {mode === 'wish' ? 'Your wishlist is empty. Tap 🤍 on a product to save it 😊' : 'No products found 😕'}
         </div>
       )}
 
@@ -335,8 +335,8 @@ export default function Home() {
       {totalItems > 0 && (
         <div className="cart-bar">
           <div>
-            <div style={{ color: 'white', fontWeight: '700', fontSize: '14px' }}>{totalItems} items • ₹{totalPrice}</div>
-            <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px' }}>₹299 se upar delivery free</div>
+                        <div style={{ color: 'white', fontWeight: '700', fontSize: '14px' }}>{totalItems} {totalItems === 1 ? 'item' : 'items'} • ₹{totalPrice}</div>
+            <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px' }}>Free delivery above ₹499 
           </div>
           <button className="view-cart-btn" onClick={() => navigate('/cart')}>View Cart →</button>
         </div>
