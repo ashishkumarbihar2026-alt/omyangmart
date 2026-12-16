@@ -4,7 +4,7 @@ import { auth } from '../firebase'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { products } from '../data/products'
 
-// Dukaan ka WhatsApp number, country code ke sath bina + ke. Jaise: '919876543210'
+// Shop WhatsApp number with country code, without +. Example: '919876543210'
 const SHOP_PHONE = ''
 
 const styles = `
@@ -152,31 +152,31 @@ export default function Profile() {
 
   const saveInfo = () => {
     const phone = info.phone.replace(/\D/g, '')
-    if (info.name.trim().length < 2) return setMsg('Naam likho')
-    if (phone.length !== 10) return setMsg('10 number ka phone number likho')
-    if (info.address.trim().length < 10) return setMsg('Poora address likho')
+    if (info.name.trim().length < 2) return setMsg('Please enter your name')
+    if (phone.length !== 10) return setMsg('Please enter a valid 10-digit phone number')
+    if (info.address.trim().length < 10) return setMsg('Please enter your full address')
     const clean = { name: info.name.trim(), phone, address: info.address.trim() }
     localStorage.setItem('deliveryInfo', JSON.stringify(clean))
     setInfo(clean)
-    setMsg('✅ Address save ho gaya')
+    setMsg('✅ Address saved')
   }
 
   const deleteInfo = () => {
     localStorage.removeItem('deliveryInfo')
     setInfo({ name: '', phone: '', address: '' })
-    setMsg('Address hata diya')
+    setMsg('Address removed')
   }
 
   const openView = (v) => { setMsg(''); setView(v) }
   const back = () => setView(null)
 
-  const waLink = SHOP_PHONE ? `https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent('Namaste, mujhe OMYangmart ke bare ma madad chahiye')}` : ''
+  const waLink = SHOP_PHONE ? `https://wa.me/${SHOP_PHONE}?text=${encodeURIComponent('Hello, I need help with OMYangmart')}` : ''
 
   let content
   if (view === 'orders') {
     content = (
-      <Sheet title="Mere Orders 📦" onBack={back}>
-        {orders.length === 0 ? <Empty icon="📦" text="Abhi koi order nahi hai" /> : orders.map(o => (
+      <Sheet title="My Orders 📦" onBack={back}>
+        {orders.length === 0 ? <Empty icon="📦" text="No orders yet" /> : orders.map(o => (
           <div key={o.orderId} className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
               <div style={{ fontWeight: '700', fontSize: '14px' }}>#{o.orderId}</div>
@@ -193,16 +193,16 @@ export default function Profile() {
               <span>Total</span>
               <span style={{ color: '#e65100' }}>₹{o.total}</span>
             </div>
-            <button className="line-btn" style={{ marginTop: '10px' }} onClick={() => reorder(o)}>🔁 Dobara order karo</button>
+            <button className="line-btn" style={{ marginTop: '10px' }} onClick={() => reorder(o)}>🔁 Order again</button>
           </div>
         ))}
-        {orders.length > 0 && <div style={{ fontSize: '11px', color: '#888', textAlign: 'center' }}>Ye orders sirf is phone ma dikhte hain.</div>}
+        {orders.length > 0 && <div style={{ fontSize: '11px', color: '#888', textAlign: 'center' }}>These orders are saved on this phone only.</div>}
       </Sheet>
     )
   } else if (view === 'wishlist') {
     content = (
-      <Sheet title="Wishlist / My List ❤️" onBack={back}>
-        {wishProducts.length === 0 ? <Empty icon="❤️" text="Home ma product ke 🤍 par tap karke yahan save karo" /> : wishProducts.map(p => (
+      <Sheet title="Wishlist ❤️" onBack={back}>
+        {wishProducts.length === 0 ? <Empty icon="❤️" text="Tap the 🤍 on a product to save it here" /> : wishProducts.map(p => (
           <div key={p.id} className="card" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{ width: '56px', height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <img src={p.image} alt={p.name} onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling.style.display = 'block' }} style={{ width: '56px', height: '56px', objectFit: 'contain' }} />
@@ -213,8 +213,8 @@ export default function Profile() {
               <div style={{ fontSize: '14px', fontWeight: '700', color: '#e53935' }}>₹{p.price}</div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <button className="line-btn" onClick={() => { addToCart(p.id); setMsg('🛒 ' + p.name + ' cart ma add hua') }}>+ Cart</button>
-              <button className="line-btn" style={{ color: '#d93025', borderColor: '#d93025' }} onClick={() => removeWish(p.id)}>Hatao</button>
+              <button className="line-btn" onClick={() => { addToCart(p.id); setMsg('🛒 ' + p.name + ' added to cart') }}>+ Cart</button>
+              <button className="line-btn" style={{ color: '#d93025', borderColor: '#d93025' }} onClick={() => removeWish(p.id)}>Remove</button>
             </div>
           </div>
         ))}
@@ -225,9 +225,9 @@ export default function Profile() {
     content = (
       <Sheet title="Offers 🏷️" onBack={back}>
         {[
-          { icon: '🚚', t: 'FREE Delivery', d: '₹299 ya usse upar ke order par delivery free. Usse kam par ₹20.' },
-          { icon: '💰', t: 'MRP se kam daam', d: 'Har product par MRP se kam price. Home ma % off badge dekho.' },
-          { icon: '💵', t: 'Cash on Delivery', d: 'Saman aane par payment karo, advance ki zarurat nahi.' },
+          { icon: '🚚', t: 'FREE Delivery', d: 'Free delivery on orders of ₹299 and above. A ₹20 delivery fee applies to smaller orders.' },
+          { icon: '💰', t: 'Prices below MRP', d: 'Every product is priced below its MRP. Look for the % off badge on Home.' },
+          { icon: '💵', t: 'Cash on Delivery', d: 'Pay when your order arrives. No advance payment needed.' },
         ].map(o => (
           <div key={o.t} className="card" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
             <div style={{ fontSize: '30px' }}>{o.icon}</div>
@@ -243,19 +243,19 @@ export default function Profile() {
     content = (
       <Sheet title="Help & Support 💬" onBack={back}>
         <div className="card">
-          <div style={{ fontWeight: '700', fontSize: '14px', marginBottom: '8px' }}>Dukaan se baat karo</div>
+          <div style={{ fontWeight: '700', fontSize: '14px', marginBottom: '8px' }}>Talk to the shop</div>
           {SHOP_PHONE ? (
             <>
-              <a href={waLink} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}><button className="main-btn" style={{ marginBottom: '10px' }}>💬 WhatsApp par message karo</button></a>
-              <a href={`tel:+${SHOP_PHONE}`} style={{ textDecoration: 'none' }}><button className="line-btn" style={{ width: '100%', padding: '12px' }}>📞 Call karo</button></a>
+              <a href={waLink} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}><button className="main-btn" style={{ marginBottom: '10px' }}>💬 Message on WhatsApp</button></a>
+              <a href={`tel:+${SHOP_PHONE}`} style={{ textDecoration: 'none' }}><button className="line-btn" style={{ width: '100%', padding: '12px' }}>📞 Call us</button></a>
             </>
           ) : (
-            <div style={{ fontSize: '13px', color: '#888' }}>Dukaan ka number abhi set nahi hua hai.</div>
+            <div style={{ fontSize: '13px', color: '#888' }}>The shop contact number is not set yet.</div>
           )}
         </div>
         <div className="card">
-          <div style={{ fontWeight: '700', fontSize: '14px', marginBottom: '8px' }}>📖 Order kaise karein</div>
-          {['Home par product ke Add to Cart se cart ma daalo.', 'Neeche View Cart dabao.', 'Naam, phone aur address bharo.', 'Cash on Delivery chuno aur Place Order dabao.'].map((s, i) => (
+          <div style={{ fontWeight: '700', fontSize: '14px', marginBottom: '8px' }}>📖 How to order</div>
+          {['Add products to your cart from Home.', 'Tap View Cart at the bottom.', 'Enter your name, phone number and address.', 'Choose Cash on Delivery and tap Place Order.'].map((s, i) => (
             <div key={i} style={{ fontSize: '13px', color: '#444', marginBottom: '6px' }}>{i + 1}. {s}</div>
           ))}
         </div>
@@ -268,14 +268,14 @@ export default function Profile() {
           <div style={{ fontSize: '30px' }}>💵</div>
           <div>
             <div style={{ fontWeight: '700', fontSize: '14px' }}>Cash on Delivery</div>
-            <div style={{ fontSize: '12px', color: '#1a6b1a', marginTop: '2px' }}>Available ✅ Saman aane par payment karo.</div>
+            <div style={{ fontSize: '12px', color: '#1a6b1a', marginTop: '2px' }}>Available ✅ Pay when your order arrives.</div>
           </div>
         </div>
         <div className="card" style={{ display: 'flex', gap: '12px', alignItems: 'center', opacity: 0.7 }}>
           <div style={{ fontSize: '30px' }}>📱</div>
           <div>
             <div style={{ fontWeight: '700', fontSize: '14px' }}>UPI / Card / Wallet</div>
-            <div style={{ fontSize: '12px', color: '#888', marginTop: '2px' }}>Jaldi aa raha hai.</div>
+            <div style={{ fontSize: '12px', color: '#888', marginTop: '2px' }}>Coming soon.</div>
           </div>
         </div>
       </Sheet>
@@ -283,17 +283,16 @@ export default function Profile() {
   } else if (view === 'addresses') {
     content = (
       <Sheet title="Delivery Address 📍" onBack={back}>
-        <input className="field" placeholder="Aapka naam" value={info.name} onChange={e => setInfo({ ...info, name: e.target.value })} />
+        <input className="field" placeholder="Your name" value={info.name} onChange={e => setInfo({ ...info, name: e.target.value })} />
         <input className="field" placeholder="Phone number (10 digit)" inputMode="numeric" maxLength={10} value={info.phone} onChange={e => setInfo({ ...info, phone: e.target.value.replace(/\D/g, '') })} />
-        <textarea className="field" rows={3} placeholder="Poora address (ghar no., gali, area, landmark)" value={info.address} onChange={e => setInfo({ ...info, address: e.target.value })} />
-        <button className="main-btn" onClick={saveInfo}>Save Karo</button>
-        {info.address && <button className="line-btn" style={{ width: '100%', padding: '12px', marginTop: '10px', color: '#d93025', borderColor: '#d93025' }} onClick={deleteInfo}>Address Hatao</button>}
+        <textarea className="field" rows={3} placeholder="Full address (house no., street, area, landmark)" value={info.address} onChange={e => setInfo({ ...info, address: e.target.value })} />
+        <button className="main-btn" onClick={saveInfo}>Save</button>
+        {info.address && <button className="line-btn" style={{ width: '100%', padding: '12px', marginTop: '10px', color: '#d93025', borderColor: '#d93025' }} onClick={deleteInfo}>Remove address</button>}
         {msg && <div style={{ textAlign: 'center', fontSize: '13px', color: msg.startsWith('✅') ? '#1a6b1a' : '#d93025', marginTop: '12px' }}>{msg}</div>}
       </Sheet>
     )
-  }
-
-  const group = (title, rows) => (
+      }
+    const group = (title, rows) => (
     <>
       <div className="sec-h"><i />{title}</div>
       <div className="group">
@@ -327,11 +326,11 @@ export default function Profile() {
           <span style={{ display: 'none' }}>👤</span>
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: '19px', fontWeight: '800', color: 'white' }}>Mera Account</div>
+          <div style={{ fontSize: '19px', fontWeight: '800', color: 'white', whiteSpace: 'nowrap' }}>My Account</div>
           {user ? (
             <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.95)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.email}</div>
           ) : (
-            <div style={{ fontSize: '13px', color: 'white', cursor: 'pointer', textDecoration: 'underline' }} onClick={() => navigate('/login')}>Login / Register karo →</div>
+            <div style={{ fontSize: '13px', color: 'white', cursor: 'pointer', textDecoration: 'underline' }} onClick={() => navigate('/login')}>Login / Register →</div>
           )}
         </div>
         {user && <button className="logout" onClick={() => signOut(auth)}>⎋ Logout</button>}
@@ -352,24 +351,24 @@ export default function Profile() {
         ))}
       </div>
 
-      {/* Fayda meter */}
+      {/* Savings meter */}
       <div className="fayda">
         <Pic file="coins.png" emoji="🪙" size={52} />
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: '17px', fontWeight: '800', color: '#b71c1c' }}>FAYDA METER</div>
-          <div style={{ fontSize: '12px', fontWeight: '500', color: '#4e342e' }}>Aapki lifetime savings</div>
+          <div style={{ fontSize: '17px', fontWeight: '800', color: '#b71c1c' }}>SAVINGS METER</div>
+          <div style={{ fontSize: '12px', fontWeight: '500', color: '#4e342e' }}>Your lifetime savings</div>
         </div>
         <div className="fayda-amt">₹{savings}</div>
       </div>
 
       {group('ACCOUNT', [
         { icon: I.list, color: '#ff6a00', label: 'My List', sub: wish.length + ' saved items', onClick: () => openView('wishlist') },
-                { icon: I.pin, color: '#2eaa4a', label: 'Delivery Address', sub: info.address ? 'Address saved' : '0 saved addresses', onClick: () => openView('addresses') },
+        { icon: I.pin, color: '#2eaa4a', label: 'Delivery Address', sub: info.address ? 'Address saved' : 'No saved address', onClick: () => openView('addresses') },
       ])}
 
       {group('PAYMENT MODES', [
         { icon: I.cash, color: '#1976ff', label: 'Cash on Delivery', sub: 'Pay when delivered', onClick: () => openView('pay') },
-        { icon: I.card, color: '#6a3de8', label: 'UPI / Card / Wallet', sub: 'Jaldi aa raha hai', onClick: () => openView('pay') },
+        { icon: I.card, color: '#6a3de8', label: 'UPI / Card / Wallet', sub: 'Coming soon', onClick: () => openView('pay') },
       ])}
 
       {group('HELP & SUPPORT', [
@@ -403,4 +402,4 @@ export default function Profile() {
       </div>
     </div>
   )
-}
+    }
