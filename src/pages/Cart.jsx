@@ -131,7 +131,7 @@ export default function Cart() {
       <div style={{ fontSize: '80px', marginBottom: '16px' }}>🎉</div>
       <div style={{ fontSize: '26px', fontWeight: '800', color: '#e65100', marginBottom: '8px' }}>Order Placed!</div>
       <div style={{ fontSize: '14px', color: '#777', marginBottom: '8px', textAlign: 'center' }}>Your order has been confirmed.</div>
-      <div style={{ fontSize: '14px', fontWeight: '700', color: '#1a1a1a', marginBottom: '8px' }}>Order No: {orderId}</div>
+                      <div style={{ fontSize: '14px', fontWeight: '700', color: '#1a1a1a', lineHeight: 1.25 }}>{item.name.replace(/\s*\(.*\)$/, '')}</div>
       <div style={{ fontSize: '13px', color: '#256fef', marginBottom: '32px' }}>⏱ Delivery in 10–15 minutes</div>
       <button onClick={() => navigate('/')} style={{ background: 'linear-gradient(135deg,#ff6a00,#ff9a1f)', color: 'white', border: 'none', padding: '14px 40px', borderRadius: '30px', fontWeight: '700', fontSize: '16px', cursor: 'pointer', fontFamily: 'Poppins,sans-serif' }}>
         Back to Home
