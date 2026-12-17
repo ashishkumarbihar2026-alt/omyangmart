@@ -332,11 +332,11 @@ export default function Home() {
       </div>
 
       {/* Cart bar */}
-      {totalItems > 0 && (
+            {totalItems > 0 && (
         <div className="cart-bar">
           <div>
-                        <div style={{ color: 'white', fontWeight: '700', fontSize: '14px' }}>{totalItems} {totalItems === 1 ? 'item' : 'items'} • ₹{totalPrice}</div>
-            <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px' }}>Free delivery above ₹499 
+            <div style={{ color: 'white', fontWeight: '700', fontSize: '14px' }}>{totalItems} {totalItems === 1 ? 'item' : 'items'} • ₹{totalPrice}</div>
+            <div style={{ color: 'rgba(255,255,255,0.8)', fontSize: '11px' }}>Free delivery above ₹299</div>
           </div>
           <button className="view-cart-btn" onClick={() => navigate('/cart')}>View Cart →</button>
         </div>
