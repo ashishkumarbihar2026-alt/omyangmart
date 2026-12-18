@@ -71,7 +71,15 @@ const styles = `
   .brand-name span{color:#ffe14d}
   .brand-tag{font-size:10px;font-style:italic;color:white;font-weight:500}
   .user-pill{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,0.18);color:white;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:none;font-family:'Poppins',sans-serif}
-  .search-box{display:flex;align-items:center;background:white;border-radius:26px;padding:10px 14px;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,0.12)}
+    .sbox-wrap{position:relative}
+  .search-box{display:flex;align-items:center;background:white;border-radius:28px;padding:11px 16px;gap:10px;box-shadow:0 2px 10px rgba(0,0,0,0.18)}
+  .search-box.open{border-radius:24px 24px 0 0;box-shadow:0 4px 14px rgba(0,0,0,0.25)}
+  .clear{color:#777;font-size:16px;cursor:pointer;padding:0 2px}
+  .divider{width:1px;height:22px;background:#ddd}
+  .sugg{position:absolute;left:0;right:0;top:100%;background:white;border-radius:0 0 24px 24px;box-shadow:0 8px 16px rgba(0,0,0,0.25);overflow:hidden;z-index:200;border-top:1px solid #eee}
+  .sugg-h{font-size:11px;color:#888;padding:8px 18px 2px;font-weight:600}
+  .sugg-row{display:flex;align-items:center;gap:12px;padding:11px 18px;font-size:14px;color:#222;cursor:pointer}
+  .sugg-row:active{background:#f5f5f5}
   .search-input{border:none;background:transparent;font-size:14px;font-family:'Poppins',sans-serif;outline:none;width:100%;color:#333}
   .mic{font-size:20px;cursor:pointer;border:none;background:none}
   .mic.on{animation:pulse 1s infinite}
@@ -141,6 +149,8 @@ export default function Home() {
   const [mode, setMode] = useState('all')
   const [user, setUser] = useState(null)
   const [listening, setListening] = useState(false)
+    const [focused, setFocused] = useState(false)
+  const [recent, setRecent] = useState(() => readJson('recentSearches', []))
   const navigate = useNavigate()
 
   useEffect(() => { localStorage.setItem('cart', JSON.stringify(cart)) }, [cart])
@@ -158,7 +168,22 @@ export default function Home() {
     if (mode === 'wish' && !wish.includes(p.id)) return false
     return true
   })
+  const q = search.trim().toLowerCase()
+  const suggestions = q
+    ? [...new Set(products.filter(p => p.name.toLowerCase().includes(q)).map(p => p.name.replace(/\s*\(.*\)$/, '')))].slice(0, 6)
+    : recent
+  const showSugg = focused && suggestions.length > 0
 
+  const pickSuggestion = (text) => {
+    setSearch(text)
+    setCategory('All')
+    setMode('all')
+    setFocused(false)
+    const next = [text, ...recent.filter(r => r !== text)].slice(0, 5)
+    setRecent(next)
+    localStorage.setItem('recentSearches', JSON.stringify(next))
+    document.getElementById('search-input')?.blur()
+  }
   const lines = Object.values(cart).filter(q => q > 0).length
   const totalItems = Object.values(cart).reduce((a, b) => a + b, 0)
   const totalPrice = Math.round(products.reduce((sum, p) => sum + (cart[p.id] || 0) * p.price, 0) * 100) / 100
@@ -217,18 +242,45 @@ export default function Home() {
             <div className="brand-tag">Shop Smart... Live Better...</div>
           </div>
           {user ? (
-            <button className="user-pill" onClick={() => navigate('/profile')}>👤 {user.email ? user.email.split('@')[0] : 'Profile'}</button>
+                        <button className="user-pill" onClick={() => navigate('/profile')}>{user.email ? user.email.split('@')[0] : 'Profile'}</button>
           ) : (
-            <button className="user-pill" onClick={() => navigate('/login')}>👤 Login</button>
+                        <button className="user-pill" onClick={() => navigate('/login')}>Login</button>
           )}
         </div>
-        <div className="search-box">
-          <span style={{ fontSize: '18px', color: '#555' }}>🔍</span>
-          <input id="search-input" className="search-input" placeholder="Search for groceries, vegetables..." value={search} onChange={e => setSearch(e.target.value)} />
-          {search && <span style={{ fontSize: '16px', cursor: 'pointer', color: '#888' }} onClick={() => setSearch('')}>✕</span>}
-          <button className={'mic' + (listening ? ' on' : '')} onClick={startVoice}>🎤</button>
+                <div className="sbox-wrap">
+          <div className={'search-box' + (showSugg ? ' open' : '')}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#777" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
+            <input
+              id="search-input"
+              className="search-input"
+              placeholder="Search for groceries, vegetables..."
+              autoComplete="off"
+              value={search}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setTimeout(() => setFocused(false), 150)}
+              onChange={e => { setSearch(e.target.value); setCategory('All'); setMode('all') }}
+              onKeyDown={e => { if (e.key === 'Enter' && search.trim()) pickSuggestion(search.trim()) }}
+            />
+            {search && <span className="clear" onClick={() => setSearch('')}>✕</span>}
+            <span className="divider" />
+            <button className={'mic' + (listening ? ' on' : '')} onClick={startVoice}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e65100" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
+            </button>
+          </div>
+          {showSugg && (
+            <div className="sugg">
+              {!q && <div className="sugg-h">Recent searches</div>}
+              {suggestions.map(s => (
+                <div key={s} className="sugg-row" onMouseDown={e => e.preventDefault()} onClick={() => pickSuggestion(s)}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#888" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    {q ? <><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></> : <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>}
+                  </svg>
+                  <span>{s}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
 
       {/* Categories */}
       <div className="cat-row">
