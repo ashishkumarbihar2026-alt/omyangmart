@@ -230,11 +230,13 @@ export default function Home() {
     <div style={{ background: '#fff8ea', minHeight: '100vh', fontFamily: 'Poppins,sans-serif', paddingBottom: '150px' }}>
       <style>{styles}</style>
 
-      {/* Header */}
+            {/* Header */}
       <div className="top">
         <div className="top-row">
           <div className="cart-ic" onClick={() => navigate('/cart')}>
-            🛒
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6" />
+            </svg>
             {lines > 0 && <span className="badge">{lines}</span>}
           </div>
           <div className="brand">
@@ -242,12 +244,13 @@ export default function Home() {
             <div className="brand-tag">Shop Smart... Live Better...</div>
           </div>
           {user ? (
-                        <button className="user-pill" onClick={() => navigate('/profile')}>{user.email ? user.email.split('@')[0] : 'Profile'}</button>
+            <button className="user-pill" onClick={() => navigate('/profile')}>{user.email ? user.email.split('@')[0] : 'Profile'}</button>
           ) : (
-                        <button className="user-pill" onClick={() => navigate('/login')}>Login</button>
+            <button className="user-pill" onClick={() => navigate('/login')}>Login</button>
           )}
         </div>
-                <div className="sbox-wrap">
+
+        <div className="sbox-wrap">
           <div className={'search-box' + (showSugg ? ' open' : '')}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#777" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.3-4.3" /></svg>
             <input
@@ -281,6 +284,8 @@ export default function Home() {
             </div>
           )}
         </div>
+      </div>
+          
 
       {/* Categories */}
       <div className="cat-row">
