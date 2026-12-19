@@ -64,8 +64,9 @@ const styles = `
   ::-webkit-scrollbar{display:none}
   .top{background:linear-gradient(135deg,#ff6a00,#ff9a1f);padding:12px 14px 14px;position:sticky;top:0;z-index:100;border-radius:0 0 22px 22px;box-shadow:0 4px 14px rgba(255,106,0,0.35)}
   .top-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-  .cart-ic{position:relative;font-size:28px;cursor:pointer;width:40px}
-  .badge{position:absolute;top:-6px;right:-2px;background:#e53935;color:white;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid white}
+  .cart-ic{position:relative;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.2);border-radius:50%}
+  .hide{display:none}
+  .badge{position:absolute;top:-4px;right:-4px;background:#e53935;color:white;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:1.5px solid white}
   .brand{flex:1;text-align:center}
   .brand-name{font-size:22px;font-weight:800;color:white;line-height:1.1}
   .brand-name span{color:#ffe14d}
