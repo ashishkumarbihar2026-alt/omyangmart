@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { auth } from '../firebase'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { products } from '../data/products'
+import { LEGAL, LEGAL_UPDATED } from '../data/legal'
 
 // Shop WhatsApp number with country code, without +. Example: '919876543210'
 const SHOP_PHONE = ''
@@ -292,6 +293,21 @@ export default function Profile() {
       </Sheet>
     )
       }
+    if (LEGAL[view]) {
+    content = (
+      <Sheet title={LEGAL[view].title} onBack={back}>
+        <div className="card">
+          <div style={{ fontSize: '11px', color: '#888', marginBottom: '10px' }}>Last updated: {LEGAL_UPDATED}</div>
+          {LEGAL[view].sections.map(s => (
+            <div key={s.h} style={{ marginBottom: '14px' }}>
+              <div style={{ fontWeight: '700', fontSize: '14px', color: '#1a1a1a', marginBottom: '4px' }}>{s.h}</div>
+              {s.p.map((t, i) => <div key={i} style={{ fontSize: '13px', color: '#444', lineHeight: 1.55, marginBottom: '4px' }}>{t}</div>)}
+            </div>
+          ))}
+        </div>
+      </Sheet>
+    )
+    }
     const group = (title, rows) => (
     <>
       <div className="sec-h"><i />{title}</div>
@@ -371,9 +387,16 @@ export default function Profile() {
         { icon: I.card, color: '#6a3de8', label: 'UPI / Card / Wallet', sub: 'Coming soon', onClick: () => openView('pay') },
       ])}
 
-      {group('HELP & SUPPORT', [
+          {group('HELP & SUPPORT', [
         { icon: I.book, color: '#2eaa4a', label: 'Guide', sub: 'How to use OMYangmart', onClick: () => openView('help') },
         { icon: I.headset, color: '#1976ff', label: 'Customer Support', sub: 'WhatsApp / Call', onClick: () => openView('help') },
+      ])}
+
+      {group('LEGAL', [
+        { icon: <Ic><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" /></Ic>, color: '#ff6a00', label: 'Privacy Policy', sub: 'How we use your data', onClick: () => openView('privacy') },
+        { icon: <Ic><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></Ic>, color: '#6a3de8', label: 'Terms & Conditions', sub: 'Rules for using OMYangmart', onClick: () => openView('terms') },
+        { icon: <Ic><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></Ic>, color: '#2eaa4a', label: 'Refund & Delivery Policy', sub: 'Cancellation, refund, delivery', onClick: () => openView('refund') },
+        { icon: <Ic><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></Ic>, color: '#1976ff', label: 'About & Contact', sub: 'Shop details', onClick: () => openView('about') },
       ])}
     </>
   )
